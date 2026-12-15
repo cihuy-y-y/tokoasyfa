@@ -212,6 +212,25 @@ onPage(function () {
     const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
     const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const PLACEHOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>';
+    const IMAGE_BASE = 'https://tokoasyfa.site.je/images/produk';
+    
+    function gambarProduk(namaFile) {
+        if (!namaFile) return null;
+    
+        let file = String(namaFile).trim();
+    
+        // Jika database menyimpan URL lengkap
+        if (/^https?:\/\//i.test(file)) {
+            file = file.split('/').pop();
+        }
+    
+        // Hilangkan prefix folder yang mungkin tersimpan di database
+        file = file.replace(/^.*\/images\/produk\//i, '');
+        file = file.replace(/^public\//i, '');
+        file = file.replace(/^\/+/, '');
+    
+        return `${IMAGE_BASE}/${encodeURIComponent(file)}`;
+    }
 
     function toast(teks, galat = false) {
         const el = document.createElement('div');
@@ -254,7 +273,11 @@ onPage(function () {
         $('prodGrid').innerHTML = list.map(p => {
             const habis = p.stok <= 0;
             return `<div class="prod-card ${habis ? 'out' : ''}">
-                <div class="prod-img">${p.gambar ? `<img src="${esc(p.gambar)}" alt="">` : PLACEHOLDER}</div>
+                <div class="prod-img">
+                    ${gambarProduk(p.gambar)
+                        ? `<img src="${esc(gambarProduk(p.gambar))}" alt="${esc(p.nama)}" onerror="this.style.display='none'">`
+                        : PLACEHOLDER}
+                </div>
                 <div class="prod-name">${esc(p.nama)}</div>
                 <div class="prod-price">${rp(p.harga)}</div>
                 <small class="prod-stok">Stok: ${p.stok}</small>
@@ -324,8 +347,7 @@ onPage(function () {
                 const p = byId[id], q = cart[id];
                 return `<tr>
                     <td>${i + 1}</td>
-                    <td><div class="c-prod"><span class="c-thumb">${p.gambar ? `<img src="${esc(p.gambar)}" alt="">` : PLACEHOLDER}</span><span>${esc(p.nama)}</span></div></td>
-                    <td>${rp(p.harga)}</td>
+                    <td><div class="c-prod"><span class="c-thumb">${gambarProduk(p.gambar)? `<img src="${esc(gambarProduk(p.gambar))}" alt="${esc(p.nama)}" onerror="this.style.display='none'">`: PLACEHOLDER}</span><span>${esc(p.nama)}</span></div></td>
                     <td><div class="qty">
                         <button type="button" data-act="min" data-id="${id}">−</button>
                         <span>${q}</span>

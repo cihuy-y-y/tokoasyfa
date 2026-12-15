@@ -15,6 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'public_in_parent' => env('PUBLIC_IN_PARENT', false),
     /*
     |--------------------------------------------------------------------------
     | Application Environment
