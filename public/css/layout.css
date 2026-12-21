@@ -87,7 +87,8 @@ a { text-decoration: none; color: inherit; }
     min-height: 100vh;
 }
 
-/* ================= HEADER ================= */
+/* ===== PERBAIKAN HEADER ASYFA ===== */
+
 .header {
     position: sticky;
     top: 0;
@@ -96,112 +97,104 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    width: 100%;
     padding: 18px 32px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border); 
     background: rgba(255, 255, 255, .85);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
 }
 
-.burger {
-    display: none;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: var(--text);
+.header-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    margin-left: auto;
+    width: auto;
 }
-.burger svg { width: 26px; height: 26px; }
 
-.search {
+/* Notifikasi */
+.notif {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex: 1;
-    max-width: 580px;
-    padding: 0 16px;
-    height: 46px;
-    background: #fbf3f6;
-    border: 1px solid var(--border);
-    border-radius: 10px;
 }
-.search svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
-.search input {
-    flex: 1;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--text);
-}
-.search:focus-within { border-color: var(--pink); }
 
-.header-right { display: flex; align-items: center; gap: 18px; }
-
-.icon-btn {
+/* Profil */
+.profile {
     position: relative;
-    border: none;
-    background: none;
-    cursor: pointer;
-    color: #4b5563;
     display: flex;
-}
-.icon-btn svg { width: 24px; height: 24px; }
-.icon-btn .dot {
-    position: absolute;
-    top: -1px; right: -1px;
-    width: 9px; height: 9px;
-    background: #ef4444;
-    border: 2px solid #fff;
-    border-radius: 50%;
+    align-items: center;
 }
 
-.profile { position: relative; }
 .profile-btn {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 10px;
     padding-left: 18px;
     border: none;
     border-left: 1px solid var(--border);
-    background: none;
+    background: transparent;
     cursor: pointer;
-    font-family: inherit;
-    color: var(--text);
 }
+
 .avatar {
-    width: 44px; height: 44px;
-    display: flex; align-items: center; justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     background: linear-gradient(135deg, #e98aa9, #c2456e);
-    color: #fff;
+    color: white;
     font-weight: 600;
     font-size: 18px;
 }
-.profile-name { font-weight: 600; font-size: 15px; }
-.chev { width: 16px; height: 16px; transition: transform .2s; }
-.profile.open .chev { transform: rotate(180deg); }
 
+.profile-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.chev {
+    width: 16px;
+    height: 16px;
+}
+
+/* Dropdown profil */
 .dropdown {
     display: none;
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
     min-width: 210px;
-    background: #fff;
+    padding: 0;
+    background: white;
     border: 1px solid var(--border);
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
-    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    z-index: 60;
 }
-.profile.open .dropdown { display: block; }
+
+.profile.open .dropdown {
+    display: block;
+}
 
 .dropdown-info {
     display: flex;
     flex-direction: column;
     padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
 }
-.dropdown-info small { color: var(--muted); margin-top: 2px; }
+
+.dropdown-info small {
+    color: var(--muted);
+    margin-top: 2px;
+}
 
 .dropdown-item {
     width: 100%;
@@ -214,7 +207,6 @@ a { text-decoration: none; color: inherit; }
     color: #dc2626;
     cursor: pointer;
 }
-.dropdown-item:hover { background: #fef2f2; }
 
 /* ================= CONTENT & FOOTER ================= */
 .content { flex: 1; padding: 32px; }
@@ -389,3 +381,71 @@ a { text-decoration: none; color: inherit; }
 
 /* ===== Turbo: sembunyikan bar loading ===== */
 .turbo-progress-bar { display: none !important; }
+
+/* ===== FIX IKON NOTIFIKASI ===== */
+
+.notif {
+    position: relative !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.icon-btn {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #4b5563 !important;
+    cursor: pointer;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.icon-btn svg {
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    stroke: currentColor;
+    fill: none;
+    flex-shrink: 0;
+}
+
+.icon-btn:hover {
+    color: var(--pink-dark) !important;
+    background: var(--pink-soft);
+    border-radius: 50%;
+}
+
+/* Badge jumlah notifikasi */
+.icon-btn .badge-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Sembunyikan tombol burger pada desktop */
+@media (min-width: 993px) {
+    .header .burger {
+        display: none !important;
+    }
+}
