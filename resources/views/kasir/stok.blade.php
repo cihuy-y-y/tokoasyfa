@@ -121,7 +121,7 @@
                         <td>
                             <span class="p-thumb sm">
                                 @if ($p->gambar && file_exists(public_path('images/produk/' . $p->gambar)))
-                                    <img src="{{ asset('images/produk/' . $p->gambar) }}" alt="{{ $p->nama }}">
+                                    <img src="{{ url('images/produk/' . $p->gambar) }}" alt="{{ $p->nama }}">
                                 @else
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
                                 @endif
@@ -182,30 +182,61 @@
             </div>
         </form>
 
-        {{-- Produk menipis --}}
-        <div class="panel side-card">
-            <div class="panel-head tight">
-                <h3>Produk Stok Menipis</h3>
-            </div>
+{{-- Produk menipis --}}
+<div class="panel side-card">
+    <div class="panel-head tight">
+        <h3>Produk Stok Menipis</h3>
+    </div>
 
-            <ul class="low-list">
-                @forelse ($menipisList as $p)
-                    <li>
-                        <span class="p-thumb xs">
-                            @if ($p->gambar && file_exists(public_path('images/produk/' . $p->gambar)))
-                                <img src="{{ asset('images/produk/' . $p->gambar) }}" alt="">
-                            @else
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
-                            @endif
-                        </span>
-                        <span class="low-name">{{ $p->nama }}</span>
-                        <span class="low-stok {{ $p->stok <= 0 ? 'zero' : '' }}">{{ $p->stok <= 0 ? 'Habis' : 'Stok: ' . $p->stok }}</span>
-                    </li>
-                @empty
-                    <li class="low-empty">Semua stok aman 🎉</li>
-                @endforelse
-            </ul>
-        </div>
+    <ul class="low-list">
+        @forelse ($menipisList as $p)
+            <li>
+                <span class="p-thumb xs">
+                    @if (!empty($p->gambar))
+                        <img
+                            src="{{ url('images/produk/' . $p->gambar) }}"
+                            alt="{{ $p->nama }}"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        >
+                        <svg
+                            class="fallback-thumb"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            style="display:none"
+                        >
+                            <path d="M21 8 12 3 3 8v8l9 5 9-5z"/>
+                            <path d="m3 8 9 5 9-5M12 13v8"/>
+                        </svg>
+                    @else
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M21 8 12 3 3 8v8l9 5 9-5z"/>
+                            <path d="m3 8 9 5 9-5M12 13v8"/>
+                        </svg>
+                    @endif
+                </span>
+
+                <span class="low-name">{{ $p->nama }}</span>
+
+                <span class="low-stok {{ $p->stok <= 0 ? 'zero' : '' }}">
+                    {{ $p->stok <= 0 ? 'Habis' : 'Stok: ' . $p->stok }}
+                </span>
+            </li>
+        @empty
+            <li class="low-empty">Semua stok aman 🎉</li>
+        @endforelse
+    </ul>
+</div>
 
         {{-- Tips --}}
         <div class="side-tip">

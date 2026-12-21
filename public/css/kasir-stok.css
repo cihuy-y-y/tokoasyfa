@@ -104,3 +104,20 @@
 @media (max-width: 1100px) {
     .stok-grid { grid-template-columns: 1fr; }
 }
+
+.low-list .p-thumb {
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.low-list .p-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.low-list .p-thumb svg {
+    width: 22px;
+    height: 22px;
+}

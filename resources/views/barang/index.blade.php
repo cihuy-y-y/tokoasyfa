@@ -285,7 +285,7 @@
                     <td>
                         <span class="p-thumb">
                             @if ($p->gambar && file_exists(public_path('images/produk/' . $p->gambar)))
-                                <img src="{{ asset('images/produk/' . $p->gambar) }}" alt="{{ $p->nama }}">
+                                <img src="{{ url('images/produk/' . $p->gambar) }}" alt="{{ $p->nama }}">
                             @else
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>

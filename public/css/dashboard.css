@@ -78,8 +78,14 @@
 
 .chart-wrap { position: relative; height: 320px; }
 
+
 /* ===== Daftar produk terlaris ===== */
-.top-list { list-style: none; }
+.top-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
 .top-list li {
     display: flex;
     align-items: center;
@@ -87,22 +93,60 @@
     padding: 12px 0;
     border-bottom: 1px solid #f6eaee;
 }
-.top-list li:last-child { border-bottom: none; }
 
-.rank { width: 16px; font-size: 14px; color: #4b5563; }
-
-.thumb {
-    width: 52px; height: 52px;
-    flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 10px;
-    overflow: hidden;
+.top-list li:last-child {
+    border-bottom: none;
 }
-.thumb img { width: 100%; height: 100%; object-fit: cover; }
-.thumb svg { width: 26px; height: 26px; }
 
-.top-name { flex: 1; font-size: 14px; color: #374151; }
-.top-qty { font-size: 14px; font-weight: 600; }
+.rank {
+    width: 16px;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+/* Thumbnail produk */
+.thumb {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    z-index: 2;
+}
+
+.thumb svg {
+    width: 26px;
+    height: 26px;
+}
+
+.top-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    color: #374151;
+}
+
+.top-qty {
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
 
 /* ===== Responsif ===== */
 @media (max-width: 1280px) {

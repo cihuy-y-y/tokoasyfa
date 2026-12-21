@@ -117,22 +117,33 @@
         <ul class="top-rep">
             @forelse ($top as $i => $p)
                 @php $gambar = $gambarProduk[$p->product_id] ?? null; @endphp
-                <li>
-                    <span class="rank">{{ $i + 1 }}.</span>
-                    <span class="thumb" style="background:#fde8ee">
-                        @if ($gambar && file_exists(public_path('images/produk/' . $gambar)))
-                            <img src="{{ asset('images/produk/' . $gambar) }}" alt="{{ $p->nama_produk }}">
-                        @else
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#e0587f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
-                        @endif
-                    </span>
-                    <div class="top-info">
-                        <div class="top-line">
-                            <span class="top-name">{{ $p->nama_produk }}</span>
-                            <span class="top-qty">{{ $p->terjual }} pcs</span>
-                        </div>
-                    </div>
-                </li>
+<li>
+    <span class="rank">{{ $i + 1 }}.</span>
+
+    <span class="thumb" style="background:#fde8ee">
+        @if (!empty($gambar))
+            <img
+                src="{{ url('images/produk/' . $gambar) }}"
+                alt="{{ $p->nama_produk }}"
+                onerror="this.style.display='none'"
+            >
+        @else
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="#e0587f" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5z"/>
+                <path d="m3 8 9 5 9-5M12 13v8"/>
+            </svg>
+        @endif
+    </span>
+
+    <div class="top-info">
+        <div class="top-line">
+            <span class="top-name">{{ $p->nama_produk }}</span>
+            <span class="top-qty">{{ $p->terjual }} pcs</span>
+        </div>
+    </div>
+</li>
             @empty
                 <li class="empty-li">Belum ada penjualan di periode ini.</li>
             @endforelse
@@ -220,20 +231,14 @@
                     <td>{{ $t->tanggal->format('d/m/Y H:i') }}</td>
                     <td><strong>{{ $t->kode }}</strong></td>
                     <td>
-                        <div class="u-cell">
-                            <span class="p-thumb sm">
-                                @if ($gambar && file_exists(public_path('images/produk/' . $gambar)))
-                                    <img src="{{ asset('images/produk/' . $gambar) }}" alt="">
-                                @else
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
-                                @endif
-                            </span>
-                            <div>
-                                <div class="p-name">{{ $first->nama_produk ?? '-' }}</div>
-                                @if ($lain > 0) <small class="p-sku">+{{ $lain }} barang lainnya</small> @endif
-                            </div>
-                        </div>
-                    </td>
+    <div>
+        <div class="p-name">{{ $first->nama_produk ?? '-' }}</div>
+
+        @if ($lain > 0)
+            <small class="p-sku">+{{ $lain }} barang lainnya</small>
+        @endif
+    </div>
+</td>
                     <td>{{ $t->items->sum('jumlah') }} pcs</td>
                     <td>{{ $rp($t->total) }}</td>
                     <td>{{ $t->kasir->name ?? '-' }}</td>
