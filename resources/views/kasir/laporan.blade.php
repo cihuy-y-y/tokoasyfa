@@ -101,15 +101,6 @@
                     <td><span class="jam">{{ $t->tanggal->format('H:i:s') }}</span></td>
                     <td><strong>{{ $t->kode }}</strong></td>
                     <td>
-                        <div class="u-cell">
-                            <span class="p-thumb sm">
-                                @if ($gambar && file_exists(public_path('images/produk/' . $gambar)))
-                                    <img src="{{ asset('images/produk/' . $gambar) }}" alt="">
-                                @else
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
-                                @endif
-                            </span>
-                            <div>
                                 <div class="p-name">{{ $first->nama_produk ?? '-' }}</div>
                                 @if ($lain > 0) <small class="p-sku">+{{ $lain }} barang lainnya</small> @endif
                             </div>
