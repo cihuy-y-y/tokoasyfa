@@ -111,46 +111,34 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
-          if [ -z "$FTP_SERVER" ] || \
-             [ -z "$FTP_USERNAME" ] || \
-             [ -z "$FTP_PASSWORD" ]; then
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
             echo "ERROR: FTP credentials are incomplete."
             exit 1
           fi
 
           TARGET_DIR="${FTP_SERVER_DIR:-htdocs}"
 
-          echo "Deploying Laravel application..."
+          # Kunci folder laravel supaya .env tidak bisa dibuka lewat URL
+          echo "Require all denied" > deploy/laravel/.htaccess
 
           lftp <<EOF
           set net:timeout 30
-          set net:max-retries 3
+          set net:max-retries 10
+          set net:persist-retries 5
+          set net:reconnect-interval-base 5
+          set net:reconnect-interval-max 30
           set ftp:ssl-allow false
           set ftp:passive-mode true
+          set mirror:use-pget-n 1
 
           open -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER"
-
           cd "$TARGET_DIR"
 
-          # Upload aplikasi Laravel beserta vendor dan .env.
-          # Tidak menghapus file yang sudah ada di server.
-          mirror --reverse \
-                 --only-newer \
-                 --parallel=2 \
-                 --no-perms \
-                 --no-symlinks \
-                 --verbose \
-                 ./deploy/laravel/ ./laravel/
+          mirror --reverse --ignore-time --parallel=1 --no-perms --no-symlinks \
+                 --verbose ./deploy/laravel/ ./laravel/
 
-          # Upload file public ke htdocs.
-          # Tidak menghapus foto produk yang sudah ada.
-          mirror --reverse \
-                 --only-newer \
-                 --parallel=2 \
-                 --no-perms \
-                 --no-symlinks \
-                 --verbose \
-                 ./deploy/htdocs/ ./
+          mirror --reverse --ignore-time --parallel=1 --no-perms --no-symlinks \
+                 --verbose ./deploy/htdocs/ ./
 
           bye
           EOF
