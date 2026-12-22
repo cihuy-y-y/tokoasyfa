@@ -1,162 +1,161 @@
 
-  name: Deploy Toko Asyfa ke InfinityFree
+name: Deploy Toko Asyfa ke InfinityFree
 
-  on:
-    push:
-      branches:
-        - main
-    workflow_dispatch:
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-  permissions:
-    contents: read
+permissions:
+  contents: read
 
-  jobs:
-    deploy:
-      name: Build dan Deploy Laravel
-      runs-on: ubuntu-latest
+jobs:
+  deploy:
+    name: Build dan Deploy Laravel
+    runs-on: ubuntu-latest
 
-      steps:
-        # 1. Ambil kode terbaru dari GitHub
-        - name: Get latest code
-          uses: actions/checkout@v4
+    steps:
+      # 1. Ambil kode terbaru dari GitHub
+      - name: Get latest code
+        uses: actions/checkout@v4
 
-        # 2. Siapkan PHP sesuai project Laravel
-        - name: Set up PHP
-          uses: shivammathur/setup-php@v2
-          with:
-            php-version: '8.2'
-            tools: composer
-            extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, pdo_mysql, tokenizer, xml, curl, gd, zip
-            coverage: none
+      # 2. Siapkan PHP sesuai project Laravel
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+          extensions: mbstring, bcmath, ctype, fileinfo, json, openssl, pdo, pdo_mysql, tokenizer, xml, curl, gd, zip
+          coverage: none
 
-        # 3. Buat file .env production
-        - name: Create production environment
-          env:
-            PRODUCTION_ENV_FILE: ${{ secrets.PRODUCTION_ENV_FILE }}
-          run: |
-            if [ -z "$PRODUCTION_ENV_FILE" ]; then
-              echo "ERROR: PRODUCTION_ENV_FILE secret is missing."
-              exit 1
-            fi
+      # 3. Buat file .env production
+      - name: Create production environment
+        env:
+          PRODUCTION_ENV_FILE: ${{ secrets.PRODUCTION_ENV_FILE }}
+        run: |
+          if [ -z "$PRODUCTION_ENV_FILE" ]; then
+            echo "ERROR: PRODUCTION_ENV_FILE secret is missing."
+            exit 1
+          fi
 
-            printf '%s' "$PRODUCTION_ENV_FILE" > .env
-            chmod 600 .env
+          printf '%s' "$PRODUCTION_ENV_FILE" > .env
+          chmod 600 .env
 
-        # 4. Install dependency Laravel
-        - name: Install Composer dependencies
-          run: |
-            composer install \
-              --no-dev \
-              --prefer-dist \
-              --optimize-autoloader \
-              --no-interaction \
-              --no-scripts
+      # 4. Install dependency Laravel
+      - name: Install Composer dependencies
+        run: |
+          composer install \
+            --no-dev \
+            --prefer-dist \
+            --optimize-autoloader \
+            --no-interaction \
+            --no-scripts
 
-        # 5. Jalankan package discovery
-        - name: Laravel package discovery
-          run: php artisan package:discover --ansi
+      # 5. Jalankan package discovery
+      - name: Laravel package discovery
+        run: php artisan package:discover --ansi
 
-        # 6. Pisahkan file aplikasi dan public
-        - name: Prepare deployment files
-          run: |
-            mkdir -p deploy/laravel deploy/htdocs
+      # 6. Pisahkan file aplikasi dan public
+      - name: Prepare deployment files
+        run: |
+          mkdir -p deploy/laravel deploy/htdocs
 
-            # Salin seluruh aplikasi Laravel.
-            # Vendor tetap disertakan.
-            rsync -a \
-              --exclude='/vendor' \
-              --exclude='/.git' \
-              --exclude='/.github' \
-              --exclude='/deploy' \
-              --exclude='/public' \
-              --exclude='/node_modules' \
-              --exclude='/tests' \
-              --exclude='/.env' \
-              --exclude='/storage/logs' \
-              --exclude='/storage/framework/cache' \
-              --exclude='/storage/framework/sessions' \
-              --exclude='/storage/framework/views' \
-              --exclude='/storage/framework/testing' \
-              ./ deploy/laravel/
+          # Salin seluruh aplikasi Laravel.
+          # Vendor tetap disertakan.
+          rsync -a \
+            --exclude='/.git' \
+            --exclude='/.github' \
+            --exclude='/deploy' \
+            --exclude='/public' \
+            --exclude='/node_modules' \
+            --exclude='/tests' \
+            --exclude='/.env' \
+            --exclude='/storage/logs' \
+            --exclude='/storage/framework/cache' \
+            --exclude='/storage/framework/sessions' \
+            --exclude='/storage/framework/views' \
+            --exclude='/storage/framework/testing' \
+            ./ deploy/laravel/
 
-            # Masukkan .env production ke folder Laravel.
-            cp .env deploy/laravel/.env
+          # Masukkan .env production ke folder Laravel.
+          cp .env deploy/laravel/.env
 
-            # Siapkan folder runtime Laravel.
-            mkdir -p deploy/laravel/storage/framework/cache/data
-            mkdir -p deploy/laravel/storage/framework/sessions
-            mkdir -p deploy/laravel/storage/framework/views
-            mkdir -p deploy/laravel/storage/logs
-            mkdir -p deploy/laravel/storage/app/private
-            mkdir -p deploy/laravel/bootstrap/cache
+          # Siapkan folder runtime Laravel.
+          mkdir -p deploy/laravel/storage/framework/cache/data
+          mkdir -p deploy/laravel/storage/framework/sessions
+          mkdir -p deploy/laravel/storage/framework/views
+          mkdir -p deploy/laravel/storage/logs
+          mkdir -p deploy/laravel/storage/app/private
+          mkdir -p deploy/laravel/bootstrap/cache
 
-            # Salin file public ke htdocs.
-            # Foto produk dan foto toko di hosting dipertahankan.
-            rsync -a \
-              --exclude='/images/produk/' \
-              --exclude='/images/toko/' \
-              --exclude='/hot/' \
-              public/ deploy/htdocs/
+          # Salin file public ke htdocs.
+          # Foto produk dan foto toko di hosting dipertahankan.
+          rsync -a \
+            --exclude='/images/produk/' \
+            --exclude='/images/toko/' \
+            --exclude='/hot/' \
+            public/ deploy/htdocs/
 
-        # 7. Install lftp
-        - name: Install lftp
-          run: |
-            sudo apt-get update
-            sudo apt-get install -y lftp
+      # 7. Install lftp
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
 
-        # 8. Upload Laravel dan public ke InfinityFree
-        - name: Deploy via FTP
-          env:
-            FTP_SERVER: ${{ secrets.FTP_SERVER }}
-            FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-            FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-            FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
-          run: |
-            if [ -z "$FTP_SERVER" ] || \
-              [ -z "$FTP_USERNAME" ] || \
-              [ -z "$FTP_PASSWORD" ]; then
-              echo "ERROR: FTP credentials are incomplete."
-              exit 1
-            fi
+      # 8. Upload Laravel dan public ke InfinityFree
+      - name: Deploy via FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || \
+             [ -z "$FTP_USERNAME" ] || \
+             [ -z "$FTP_PASSWORD" ]; then
+            echo "ERROR: FTP credentials are incomplete."
+            exit 1
+          fi
 
-            TARGET_DIR="${FTP_SERVER_DIR:-htdocs}"
+          TARGET_DIR="${FTP_SERVER_DIR:-htdocs}"
 
-            echo "Deploying Laravel application..."
+          echo "Deploying Laravel application..."
 
-            lftp <<EOF
-            set net:timeout 30
-            set net:max-retries 3
-            set ftp:ssl-allow false
-            set ftp:passive-mode true
+          lftp <<EOF
+          set net:timeout 30
+          set net:max-retries 3
+          set ftp:ssl-allow false
+          set ftp:passive-mode true
 
-            open -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER"
+          open -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER"
 
-            cd "$TARGET_DIR"
+          cd "$TARGET_DIR"
 
-            # Upload aplikasi Laravel beserta vendor dan .env.
-            # Tidak menghapus file yang sudah ada di server.
-            mirror --reverse \
-                  --only-newer \
-                  --parallel=2 \
-                  --no-perms \
-                  --no-symlinks \
-                  --verbose \
-                  ./deploy/laravel/ ./laravel/
+          # Upload aplikasi Laravel beserta vendor dan .env.
+          # Tidak menghapus file yang sudah ada di server.
+          mirror --reverse \
+                 --only-newer \
+                 --parallel=2 \
+                 --no-perms \
+                 --no-symlinks \
+                 --verbose \
+                 ./deploy/laravel/ ./laravel/
 
-            # Upload file public ke htdocs.
-            # Tidak menghapus foto produk yang sudah ada.
-            mirror --reverse \
-                  --only-newer \
-                  --parallel=2 \
-                  --no-perms \
-                  --no-symlinks \
-                  --verbose \
-                  ./deploy/htdocs/ ./
+          # Upload file public ke htdocs.
+          # Tidak menghapus foto produk yang sudah ada.
+          mirror --reverse \
+                 --only-newer \
+                 --parallel=2 \
+                 --no-perms \
+                 --no-symlinks \
+                 --verbose \
+                 ./deploy/htdocs/ ./
 
-            bye
-            EOF
+          bye
+          EOF
 
-        # 9. Bersihkan file sementara di GitHub runner
-        - name: Cleanup
-          if: always()
-          run: rm -f .env
+      # 9. Bersihkan file sementara di GitHub runner
+      - name: Cleanup
+        if: always()
+        run: rm -f .env
