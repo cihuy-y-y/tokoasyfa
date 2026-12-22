@@ -162,6 +162,14 @@
 
         <div id="onlineBox" style="display:none">
             <div class="qr-wrap"><div id="qrCanvas"></div></div>
+            <button type="button" class="btn-unduh" id="btnUnduhQr">⬇ Unduh Gambar QR</button>
+            <p class="qr-status" id="qrStatus">Menunggu pembayaran...</p>
+            <p class="qr-timer">Kedaluwarsa dalam <b id="qrTimer">15:00</b></p>
+            <button type="button" class="btn-cancel qr-cancel" id="btnBatalOnline">Batalkan Pembayaran</button>
+        </div>
+
+        <div id="onlineBox" style="display:none">
+            <div class="qr-wrap"><div id="qrCanvas"></div></div>
             <p class="qr-status" id="qrStatus">Menunggu pembayaran...</p>
             <p class="qr-timer">Kedaluwarsa dalam <b id="qrTimer">15:00</b></p>
             <button type="button" class="btn-cancel qr-cancel" id="btnBatalOnline">Batalkan Pembayaran</button>
@@ -202,6 +210,8 @@ onPage(function () {
     const INFO      = @json($info);
     const STORE_URL = @json(route('pos.store'));
     const ONLINE     = ['QRIS', 'E-Wallet'];
+    const NAMA_TOKO = @json(\App\Models\Setting::ambil('nama_toko'));
+    let qrMeta = { kode: '', total: 0 };
     const ONLINE_URL = @json(route('pos.online'));
     let poll = null, tick = null;
     const CSRF      = @json(csrf_token());
@@ -491,7 +501,63 @@ onPage(function () {
         renderCart();
     }
 
+        async function unduhQr() {
+        const box    = $('qrCanvas');
+        const canvas = box.querySelector('canvas');   // QRIS: digambar dari qr_string
+        const img    = box.querySelector('img');
+        let sumber   = canvas || null;
+
+        // E-Wallet: gambar dari URL Midtrans (bisa ditolak browser karena aturan lintas situs)
+        if (!sumber && img) {
+            try {
+                const blob = await (await fetch(img.src)).blob();
+                sumber = await createImageBitmap(blob);
+            } catch (e) {
+                window.open(img.src, '_blank');   // cadangan: buka gambar, simpan lewat klik kanan
+                toast('Gambar dibuka di tab baru. Klik kanan lalu Simpan gambar.');
+                return;
+            }
+        }
+        if (!sumber) return toast('QR belum tersedia', true);
+
+        // Susun gambar: judul, QR besar (2x dari 220 supaya tajam), lalu keterangan
+        const qr = 440, pad = 40, head = 70, foot = 100;
+        const c  = document.createElement('canvas');
+        c.width  = qr + pad * 2;
+        c.height = qr + head + foot;
+
+        const g = c.getContext('2d');
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(sumber, pad, head, qr, qr);
+
+        g.textAlign = 'center';
+        g.fillStyle = '#111111';
+        g.font = 'bold 26px sans-serif';
+        g.fillText(NAMA_TOKO, c.width / 2, 44);
+        g.font = '22px sans-serif';
+        g.fillText(`${qrMeta.kode} · ${rp(qrMeta.total)}`, c.width / 2, head + qr + 40);
+        g.font = '16px sans-serif';
+        g.fillStyle = '#666666';
+        g.fillText('Berlaku 15 menit sejak dibuat', c.width / 2, head + qr + 72);
+
+        c.toBlob(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `QRIS-${qrMeta.kode || 'pembayaran'}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast('Gambar QR diunduh');
+        }, 'image/png');
+    }
+
+    $('btnUnduhQr').addEventListener('click', unduhQr);
+
     function mulaiOnline(json) {
+        qrMeta = { kode: json.kode, total: json.total };
         $('tunaiBox').style.display  = 'none';
         $('payInfo').style.display   = 'none';
         $('payFoot').style.display   = 'none';
