@@ -110,7 +110,7 @@
 
         <!-- Background Landing Page -->
         <img
-            src="{{ public_path('images/selamat.png') }}"
+            src="{{ asset('images/selamat.png') }}"
             alt="Selamat Datang di Toko Kosmetik Asyfa"
             class="landing-image"
         >
