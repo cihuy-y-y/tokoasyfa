@@ -18,7 +18,7 @@
     {{-- Sisi kanan: form --}}
     <div class="login-form-side">
         <div class="login-box">
-            <h1>Login Anjayy Gurinjayy</h1>
+            <h1>Login</h1>
             <p class="subtitle">Silakan login untuk melanjutkan</p>
 
             @if (session('success'))
