@@ -50,7 +50,26 @@
             <button type="submit" class="btn-range">Terapkan</button>
         </form>
 
-        <a href="{{ route('laporan.export', ['dari' => $tglFmt($dari), 'sampai' => $tglFmt($sampai)]) }}" data-turbo="false" class="btn-add">⬇ Download Laporan</a>
+        <form method="GET"
+              action="{{ route('laporan.export') }}"
+              class="export-form"
+              data-turbo="false">
+            
+            <input type="hidden" name="dari" value="{{ $tglFmt($dari) }}">
+            <input type="hidden" name="sampai" value="{{ $tglFmt($sampai) }}">
+            
+            <input type="hidden" name="q" value="{{ request('q') }}">
+            <input type="hidden" name="kasir" value="{{ request('kasir') }}">
+            <input type="hidden" name="metode" value="{{ request('metode') }}">
+            <input type="hidden" name="status" value="{{ request('status') }}">
+            
+            <input type="hidden" name="jenis" value="lengkap">
+            
+            <button type="submit" class="btn-add">
+                ⬇ Download Excel
+            </button>
+        
+        </form>
     </div>
 </div>
 

@@ -12,11 +12,11 @@ if (file_exists($maintenance = __DIR__.'/laravel/storage/framework/maintenance.p
 }
 
 // Composer autoloader
-require __DIR__.'/laravel/vendor/autoload.php';
+require __DIR__.'/../vendor/autoload.php';
 
 // Bootstrap Laravel
 /** @var Application $app */
-$app = require_once __DIR__.'/laravel/bootstrap/app.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
 // Gunakan htdocs sebagai public directory
 $app->usePublicPath(__DIR__);
