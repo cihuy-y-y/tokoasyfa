@@ -168,13 +168,6 @@
             <button type="button" class="btn-cancel qr-cancel" id="btnBatalOnline">Batalkan Pembayaran</button>
         </div>
 
-        <div id="onlineBox" style="display:none">
-            <div class="qr-wrap"><div id="qrCanvas"></div></div>
-            <p class="qr-status" id="qrStatus">Menunggu pembayaran...</p>
-            <p class="qr-timer">Kedaluwarsa dalam <b id="qrTimer">15:00</b></p>
-            <button type="button" class="btn-cancel qr-cancel" id="btnBatalOnline">Batalkan Pembayaran</button>
-        </div>
-
         <div class="modal-foot" id="payFoot">
             <button type="button" class="btn-cancel" data-close>Batal</button>
             <button type="button" class="btn-add" id="btnKonfirmasi">Konfirmasi &amp; Simpan</button>
