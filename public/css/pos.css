@@ -241,3 +241,22 @@
     color: var(--pink-dark); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
 }
 .btn-unduh:hover { background: var(--pink-soft); }
+
+.btn-copy-qr {
+    width: 100%;
+    padding: 11px 16px;
+    margin-top: 10px;
+    border: 1px solid #d0668a;
+    border-radius: 10px;
+    background: #fff0f5;
+    color: #c2456e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.btn-copy-qr:hover {
+    background: #fbe3e9;
+    transform: translateY(-1px);
+}

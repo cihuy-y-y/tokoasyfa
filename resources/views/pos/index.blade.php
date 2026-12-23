@@ -163,6 +163,7 @@
         <div id="onlineBox" style="display:none">
             <div class="qr-wrap"><div id="qrCanvas"></div></div>
             <button type="button" class="btn-unduh" id="btnUnduhQr">⬇ Unduh Gambar QR</button>
+            <button type="button" class="btn-copy-qr" id="btnCopyQr">📋 Copy Link Pembayaran</button>
             <p class="qr-status" id="qrStatus">Menunggu pembayaran...</p>
             <p class="qr-timer">Kedaluwarsa dalam <b id="qrTimer">15:00</b></p>
             <button type="button" class="btn-cancel qr-cancel" id="btnBatalOnline">Batalkan Pembayaran</button>
@@ -549,8 +550,39 @@ onPage(function () {
 
     $('btnUnduhQr').addEventListener('click', unduhQr);
 
+        // ===== Salin link pembayaran QR =====
+    $('btnCopyQr').addEventListener('click', async () => {
+        const linkQr = qrMeta.url;
+
+        if (!linkQr) {
+            return toast('Link pembayaran belum tersedia', true);
+        }
+
+        try {
+            await navigator.clipboard.writeText(linkQr);
+            toast('Link pembayaran berhasil disalin!');
+        } catch (e) {
+            // Fallback jika Clipboard API tidak tersedia
+            const input = document.createElement('textarea');
+            input.value = linkQr;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+
+            document.body.appendChild(input);
+            input.select();
+
+            const berhasil = document.execCommand('copy');
+            input.remove();
+
+            toast(
+                berhasil ? 'Link pembayaran berhasil disalin!' : 'Gagal menyalin link',
+                !berhasil
+            );
+        }
+    });
+
     function mulaiOnline(json) {
-        qrMeta = { kode: json.kode, total: json.total };
+        qrMeta = { kode: json.kode, total: json.total, url: json.qr_url };
         $('tunaiBox').style.display  = 'none';
         $('payInfo').style.display   = 'none';
         $('payFoot').style.display   = 'none';
